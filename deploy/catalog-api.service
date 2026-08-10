@@ -1,0 +1,28 @@
+[Unit]
+Description=Catalog API (Node)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+WorkingDirectory=/var/www/catalog-api
+Environment=NODE_ENV=production
+Environment=PORT=3000
+EnvironmentFile=-/etc/catalog-api.env
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=3
+# harden a bit without breaking local debugging
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/catalog-api
+
+# if the process opens too many files under load
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
