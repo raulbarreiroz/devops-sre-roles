@@ -1,2 +1,1 @@
-# devops-sre-roles
-Learning repository for DevOps / SRE roles by seniority level
+Learning repository for DevOps / SRE. Check out the junior, semi-senior, and senior branches for specific level content.
