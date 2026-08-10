@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: shopfront
+    folder: Shopfront
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards/shopfront

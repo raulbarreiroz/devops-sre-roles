@@ -1,0 +1,57 @@
+# Default values for shopfront umbrella chart (lab).
+# Keep secrets out of git — wire them via SealedSecrets / ExternalSecrets later.
+
+global:
+  imageRegistry: ghcr.io/example
+  namespace: shopfront
+
+storefrontWeb:
+  replicaCount: 2
+  image:
+    repository: storefront-web
+    tag: "1.4.2"
+  service:
+    port: 80
+
+catalogApi:
+  replicaCount: 3
+  image:
+    repository: catalog-api
+    tag: "2.1.0"
+  service:
+    port: 3000
+  env:
+    LOG_LEVEL: info
+
+checkoutApi:
+  replicaCount: 2
+  image:
+    repository: checkout-api
+    tag: "0.9.5"
+  service:
+    port: 3001
+
+paymentsApi:
+  replicaCount: 2
+  image:
+    repository: payments-api
+    tag: "1.2.3"
+  service:
+    port: 3002
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: shop.example.com
+      paths:
+        - path: /
+          service: storefront-web
+        - path: /api/catalog
+          service: catalog-api
+        - path: /api/checkout
+          service: checkout-api
+
+podDisruptionBudgets:
+  enabled: true
+  minAvailable: 1

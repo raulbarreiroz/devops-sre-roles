@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-api
+  namespace: shopfront
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: checkout-api
+  template:
+    metadata:
+      labels:
+        app: checkout-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/example/checkout-api:0.9.5
+          ports:
+            - containerPort: 3001
+              name: http
+          env:
+            - name: CATALOG_URL
+              value: http://catalog-api.shopfront.svc.cluster.local:3000
+            - name: PAYMENTS_URL
+              value: http://payments-api.shopfront.svc.cluster.local:3002
+            - name: RABBITMQ_URL
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq
+                  key: url
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 400m
+              memory: 384Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout-api
+  namespace: shopfront
+spec:
+  selector:
+    app: checkout-api
+  ports:
+    - port: 3001
+      targetPort: http
