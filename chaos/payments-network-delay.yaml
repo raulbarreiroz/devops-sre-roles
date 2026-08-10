@@ -1,0 +1,26 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: payments-latency
+  namespace: shopfront
+spec:
+  action: delay
+  mode: all
+  selector:
+    namespaces:
+      - shopfront
+    labelSelectors:
+      app: payments-api
+  delay:
+    latency: "250ms"
+    correlation: "50"
+    jitter: "50ms"
+  duration: "10m"
+  direction: to
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - shopfront
+      labelSelectors:
+        app: checkout-api

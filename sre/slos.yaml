@@ -1,0 +1,31 @@
+# Shopfront SLOs
+
+| Service       | SLI                                      | SLO (30d) | Notes                          |
+|---------------|------------------------------------------|-----------|--------------------------------|
+| catalog-api   | successful HTTP `/api/*` (non-5xx)       | 99.9%     | excludes deliberate 404        |
+| checkout-api  | checkout create latency p99 < 800ms      | 99.5%     | measured at ingress            |
+| payments-api  | authorize success from provider view     | 99.95%    | multi-provider failovers count |
+
+Burn alerts (sketch):
+
+```yaml
+# multi-window multi-burn, inspired by Google SRE workbook
+- alert: CatalogErrorBudgetBurnFast
+  expr: |
+    (
+      sum(rate(http_requests_total{app="catalog-api",code=~"5.."}[1h]))
+      /
+      sum(rate(http_requests_total{app="catalog-api"}[1h]))
+    ) > (14.4 * 0.001)
+    and
+    (
+      sum(rate(http_requests_total{app="catalog-api",code=~"5.."}[5m]))
+      /
+      sum(rate(http_requests_total{app="catalog-api"}[5m]))
+    ) > (14.4 * 0.001)
+  for: 2m
+  labels:
+    severity: page
+```
+
+Use `python sre/error_budget.py` during incident reviews to translate good/total counts into remaining budget.
